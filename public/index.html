@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>المنير | إدارة المتجر</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #68738a;
+      --line: #e8ecf3;
+      --brand: #5b5ce2;
+      --brand-dark: #4546b8;
+      --panel: #ffffff;
+      --canvas: #f5f7fb;
+      --success: #16876f;
+      --danger: #d84d64;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 230px 1fr; }
+    aside { background: #111827; color: #fff; padding: 26px 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; margin: 0 8px 34px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #6b67e8; }
+    nav { display: grid; gap: 8px; }
+    nav button { border: 0; color: #bcc5d8; background: transparent; text-align: right; padding: 12px 14px; border-radius: 10px; }
+    nav button.active { color: #fff; background: rgba(255,255,255,.11); }
+    main { min-width: 0; padding: 30px 38px 50px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    h1 { margin: 0; font-size: 25px; }
+    .tenant-control { display: flex; align-items: center; gap: 8px; }
+    .tenant-control input { width: 150px; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 5px 18px rgba(27,39,66,.03); }
+    .card-label { color: var(--muted); font-size: 14px; }
+    .card-value { margin-top: 8px; font-size: 30px; font-weight: 800; direction: ltr; text-align: right; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .btn { border: 0; border-radius: 9px; padding: 10px 14px; background: var(--brand); color: #fff; font-weight: 700; }
+    .btn:hover { background: var(--brand-dark); }
+    .btn.secondary { background: #eef0f6; color: var(--ink); }
+    .btn.danger { background: #fff0f3; color: var(--danger); }
+    input, select { border: 1px solid #dce2ed; border-radius: 9px; background: #fff; color: var(--ink); padding: 10px 12px; outline: none; }
+    input:focus, select:focus { border-color: #8586ed; box-shadow: 0 0 0 3px rgba(91,92,226,.10); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid var(--line); text-align: right; }
+    th { color: var(--muted); font-size: 13px; background: #fbfcfe; }
+    td { font-size: 14px; }
+    tr:last-child td { border-bottom: 0; }
+    .status { display: inline-block; border-radius: 999px; padding: 5px 9px; background: #e9f7f2; color: var(--success); font-size: 12px; }
+    .empty { padding: 38px; text-align: center; color: var(--muted); }
+    dialog { width: min(520px, calc(100vw - 28px)); border: 0; border-radius: 16px; padding: 0; box-shadow: 0 24px 70px rgba(15,23,42,.25); }
+    dialog::backdrop { background: rgba(15,23,42,.42); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .modal-head h3 { margin: 0; }
+    .close { border: 0; background: transparent; font-size: 22px; color: var(--muted); }
+    form { display: grid; gap: 13px; padding: 20px; }
+    label { display: grid; gap: 7px; color: #4d576b; font-size: 13px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
+    #toast { position: fixed; left: 24px; bottom: 24px; background: #172033; color: #fff; border-radius: 10px; padding: 12px 16px; opacity: 0; transform: translateY(12px); transition: .2s; pointer-events: none; }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) {
+      .shell { grid-template-columns: 78px 1fr; }
+      aside { padding: 20px 10px; }
+      .brand { justify-content: center; margin-inline: 0; }
+      .brand span:last-child, nav button span { display: none; }
+      nav button { text-align: center; }
+      main { padding: 24px 16px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><span class="brand-mark">م</span><span>المنير</span></div>
+      <nav>
+        <button class="active" data-page="dashboard"><span>لوحة التحكم</span></button>
+        <button data-page="products"><span>المنتجات</span></button>
+        <button data-page="orders"><span>الطلبات</span></button>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <h1 id="page-title">لوحة التحكم</h1>
+        <div class="tenant-control">
+          <span>المتجر</span>
+          <input id="tenant" value="default" aria-label="معرّف المتجر">
+        </div>
+      </header>
+
+      <section id="dashboard-page">
+        <div class="cards">
+          <article class="card"><div class="card-label">إجمالي المبيعات</div><div class="card-value" id="sales-total">0 ر.س</div></article>
+          <article class="card"><div class="card-label">الطلبات</div><div class="card-value" id="orders-count">0</div></article>
+          <article class="card"><div class="card-label">المنتجات</div><div class="card-value" id="products-count">0</div></article>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>آخر الطلبات</h2></div>
+          <div id="recent-orders"></div>
+        </div>
+      </section>
+
+      <section id="products-page" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>قائمة المنتجات</h2><button class="btn" id="add-product">إضافة منتج</button></div>
+          <div id="products-table"></div>
+        </div>
+      </section>
+
+      <section id="orders-page" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>قائمة الطلبات</h2><button class="btn" id="add-order">طلب جديد</button></div>
+          <div id="orders-table"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="product-modal">
+    <div class="modal-head"><h3>إضافة منتج</h3><button class="close" data-close="product-modal" aria-label="إغلاق">×</button></div>
+    <form id="product-form">
+      <label>اسم المنتج<input name="name" required></label>
+      <label>رمز SKU<input name="sku"></label>
+      <label>السعر<input name="price" type="number" min="0" step="0.01" value="0" required></label>
+      <label>المخزون<input name="stock" type="number" min="0" step="1" value="0" required></label>
+      <div class="form-actions"><button type="button" class="btn secondary" data-close="product-modal">إلغاء</button><button class="btn">حفظ المنتج</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="order-modal">
+    <div class="modal-head"><h3>طلب جديد</h3><button class="close" data-close="order-modal" aria-label="إغلاق">×</button></div>
+    <form id="order-form">
+      <label>إجمالي الطلب<input name="total" type="number" min="0" step="0.01" required></label>
+      <label>الحالة<select name="status"><option value="completed">مكتمل</option><option value="pending">قيد التنفيذ</option><option value="cancelled">ملغي</option></select></label>
+      <div class="form-actions"><button type="button" class="btn secondary" data-close="order-modal">إلغاء</button><button class="btn">حفظ الطلب</button></div>
+    </form>
+  </dialog>
+  <div id="toast"></div>
+
+  <script>
+    const tenantInput = document.querySelector("#tenant");
+    const storedTenant = localStorage.getItem("almonir_tenant");
+    if (storedTenant) tenantInput.value = storedTenant;
+
+    const api = async (path, options = {}) => {
+      const tenant = tenantInput.value.trim() || "default";
+      const response = await fetch(path, {
+        ...options,
+        headers: { "Content-Type": "application/json", "X-Tenant-Id": tenant, ...(options.headers || {}) },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "حدث خطأ غير متوقع");
+      return data;
+    };
+    const money = value => `${Number(value || 0).toLocaleString("ar-SA", { maximumFractionDigits: 2 })} ر.س`;
+    const toast = message => {
+      const el = document.querySelector("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    };
+    const table = (headers, rows) => `
+      <table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${rows.length ? rows.join("") : '<tr><td colspan="' + headers.length + '"><div class="empty">لا توجد بيانات بعد</div></td></tr>'}</tbody></table>`;
+
+    let products = [], orders = [];
+    async function refresh() {
+      localStorage.setItem("almonir_tenant", tenantInput.value.trim() || "default");
+      try {
+        const [productData, orderData] = await Promise.all([api("/api/products"), api("/api/orders")]);
+        products = productData.products || [];
+        orders = orderData.orders || [];
+        document.querySelector("#products-count").textContent = products.length;
+        document.querySelector("#orders-count").textContent = orders.length;
+        document.querySelector("#sales-total").textContent = money(orders.reduce((sum, order) => sum + Number(order.total || 0), 0));
+
+        document.querySelector("#products-table").innerHTML = table(["المنتج", "SKU", "السعر", "المخزون"], products.map(p =>
+          `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.sku || "-")}</td><td>${money(p.price)}</td><td>${p.stock}</td></tr>`));
+        document.querySelector("#orders-table").innerHTML = table(["رقم الطلب", "الإجمالي", "الحالة", "التاريخ"], orders.map(o =>
+          `<tr><td>${escapeHtml(o.id.slice(0, 8))}</td><td>${money(o.total)}</td><td><span class="status">${statusText(o.status)}</span></td><td>${formatDate(o.created_at)}</td></tr>`));
+        document.querySelector("#recent-orders").innerHTML = table(["رقم الطلب", "الإجمالي", "الحالة"], orders.slice(0, 5).map(o =>
+          `<tr><td>${escapeHtml(o.id.slice(0, 8))}</td><td>${money(o.total)}</td><td><span class="status">${statusText(o.status)}</span></td></tr>`));
+      } catch (error) {
+        toast(error.message);
+      }
+    }
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
+    const statusText = status => ({ completed:"مكتمل", pending:"قيد التنفيذ", cancelled:"ملغي" }[status] || status);
+    const formatDate = value => value ? new Intl.DateTimeFormat("ar-SA", { dateStyle:"medium", timeStyle:"short" }).format(new Date(value.replace(" ", "T") + "Z")) : "-";
+
+    document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      button.classList.add("active");
+      ["dashboard", "products", "orders"].forEach(page => document.querySelector(`#${page}-page`).hidden = page !== button.dataset.page);
+      document.querySelector("#page-title").textContent = ({ dashboard:"لوحة التحكم", products:"المنتجات", orders:"الطلبات" })[button.dataset.page];
+    }));
+    document.querySelector("#tenant").addEventListener("change", refresh);
+    document.querySelector("#add-product").addEventListener("click", () => document.querySelector("#product-modal").showModal());
+    document.querySelector("#add-order").addEventListener("click", () => document.querySelector("#order-modal").showModal());
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => document.querySelector(`#${button.dataset.close}`).close()));
+
+    document.querySelector("#product-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const body = Object.fromEntries(new FormData(form).entries());
+      body.price = Number(body.price);
+      body.stock = Number(body.stock);
+      try {
+        await api("/api/products", { method: "POST", body: JSON.stringify(body) });
+        form.reset();
+        document.querySelector("#product-modal").close();
+        await refresh();
+        toast("تمت إضافة المنتج");
+      } catch (error) {
+        toast(error.message);
+      }
+    });
+
+    document.querySelector("#order-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const body = Object.fromEntries(new FormData(form).entries());
+      body.total = Number(body.total);
+      try {
+        await api("/api/orders", { method: "POST", body: JSON.stringify(body) });
+        form.reset();
+        document.querySelector("#order-modal").close();
+        await refresh();
+        toast("تم حفظ الطلب");
+      } catch (error) {
+        toast(error.message);
+      }
+    });
+    refresh();
+  </script>
+</body>
+</html>

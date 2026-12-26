@@ -1,0 +1,13 @@
+{
+  "name": "almonir-app",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create almonir_db",
+    "db:migrate": "wrangler d1 migrations apply almonir_db"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

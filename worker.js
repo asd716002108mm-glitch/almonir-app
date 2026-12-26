@@ -114,6 +114,12 @@ export default {
           const price = Number(body.price ?? 0);
           const stock = Number(body.stock ?? 0);
           if (!name) return json({ ok: false, error: "Product name is required" }, 400);
+          if (!Number.isFinite(price) || price < 0) {
+            return json({ ok: false, error: "Price must be a positive number" }, 400);
+          }
+          if (!Number.isInteger(stock) || stock < 0) {
+            return json({ ok: false, error: "Stock must be a positive whole number" }, 400);
+          }
           await env.DB.prepare(
             `INSERT INTO products (id, tenant_id, name, sku, price, stock)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)`
@@ -138,6 +144,12 @@ export default {
           const id = (body.id || crypto.randomUUID()).trim();
           const total = Number(body.total ?? 0);
           const status = (body.status || "completed").trim();
+          if (!Number.isFinite(total) || total < 0) {
+            return json({ ok: false, error: "Total must be a positive number" }, 400);
+          }
+          if (!["completed", "pending", "cancelled"].includes(status)) {
+            return json({ ok: false, error: "Invalid order status" }, 400);
+          }
           await env.DB.prepare(
             "INSERT INTO orders (id, tenant_id, total, status) VALUES (?1, ?2, ?3, ?4)"
           )
@@ -147,7 +159,13 @@ export default {
         }
       }
 
-      return json({ ok: false, error: "Not found" }, 404);
+      if (url.pathname.startsWith("/api/")) {
+        return json({ ok: false, error: "Not found" }, 404);
+      }
+      if (env.ASSETS) {
+        return env.ASSETS.fetch(request);
+      }
+      return new Response("Static assets are not configured", { status: 404 });
     } catch (err) {
       return json({ ok: false, error: err?.message || "Internal server error" }, 500);
     }
